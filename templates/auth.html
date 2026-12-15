@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101124">
+  <title>{{ 'Create account' if register_mode else 'Sign in' }} · NexaFlow AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-page">
+  <main class="auth-wrap">
+    <a class="brand auth-brand" href="{{ url_for('login') }}">
+      <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 25V7h5l8 11V7h5v18h-5L12 14v11z"/><circle cx="25" cy="25" r="3"/></svg></span>
+      <span><strong>NexaFlow AI</strong><small>TRAFFIC INTELLIGENCE</small></span>
+    </a>
+    <section class="auth-card">
+      <div class="eyebrow">{{ 'CREATE YOUR ACCOUNT' if register_mode else 'SECURE WORKSPACE' }}</div>
+      <h1>{{ 'Create your account' if register_mode else 'Welcome back' }}</h1>
+      <p class="auth-intro">{{ 'Create an account to access traffic monitoring and analytics.' if register_mode else 'Sign in to continue to your traffic intelligence workspace.' }}</p>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack" role="status">
+            {% for category, message in messages %}
+              <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+      <form method="post" action="{{ url_for('register' if register_mode else 'login') }}" class="auth-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" minlength="3" maxlength="32" pattern="[A-Za-z0-9._-]{3,32}" autocomplete="username" required autofocus>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" minlength="{{ 12 if register_mode else 1 }}" maxlength="128" autocomplete="{{ 'new-password' if register_mode else 'current-password' }}" required>
+        {% if register_mode %}<small class="password-hint">Use 12–128 characters. Passwords are stored as secure hashes.</small>{% endif %}
+        <button class="button button-primary button-wide" type="submit">{{ 'Create account' if register_mode else 'Sign in' }} <span>→</span></button>
+      </form>
+      <p class="auth-switch">{{ 'Already have an account?' if register_mode else 'New to NexaFlow?' }} <a href="{{ url_for('login' if register_mode else 'register') }}">{{ 'Sign in' if register_mode else 'Create account' }}</a></p>
+      <div class="auth-footer"><span class="status-pulse"></span> Protected traffic intelligence workspace</div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+.venv/
+.vscode/
+__pycache__/
+*.py[cod]
+instance/
+database/traffic.db
+*.pt

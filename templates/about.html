@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}About System{% endblock %}
+{% block breadcrumb %}About System{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div class="eyebrow">PLATFORM INFORMATION</div><h1>About NexaFlow AI</h1><p>Computer vision tools for understanding the movement of traffic.</p>
+</div>
+<section class="about-hero panel">
+  <div class="about-orb"><span>NX</span></div><div><div class="eyebrow">SMART TRAFFIC MONITORING</div><h2>Make traffic visible.</h2><p>NexaFlow AI analyzes uploaded road footage and browser camera feeds, identifies supported vehicle classes, and tracks detections to create useful counts and session reports.</p></div>
+</section>
+<div class="about-grid">
+  <article class="panel about-card"><span class="about-card-icon">◎</span><h3>Detection</h3><p>Ultralytics YOLOv8 pretrained weights identify cars, motorcycles, buses, and trucks from the COCO dataset.</p></article>
+  <article class="panel about-card"><span class="about-card-icon">⌁</span><h3>Tracking</h3><p>Frame-to-frame intersection-over-union matching assigns IDs and helps prevent repeated counts within a session.</p></article>
+  <article class="panel about-card"><span class="about-card-icon">▥</span><h3>Analytics</h3><p>Session totals, traffic density, and observation snapshots are stored locally in SQLite for reporting and charts.</p></article>
+</div>
+<section class="panel technical-panel"><div class="eyebrow">TECHNICAL DETAILS</div><h2>Model scope & privacy</h2><div class="technical-grid">
+  <div><strong>Vehicle classes</strong><span>Car · Motorcycle · Bus · Truck</span></div>
+  <div><strong>Auto-rickshaw support</strong><span>Not included in pretrained COCO weights; requires a custom model.</span></div>
+  <div><strong>Storage</strong><span>Uploaded videos and processed output stay on the configured local server.</span></div>
+  <div><strong>Density thresholds</strong><span>Low: up to 5 · Medium: 6–15 · High: over 15 unique IDs per session.</span></div>
+</div></section>
+{% endblock %}

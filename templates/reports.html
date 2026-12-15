@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block breadcrumb %}Reports{% endblock %}
+{% block content %}
+<div class="page-heading heading-row">
+  <div><div class="eyebrow">SESSION HISTORY</div><h1>Traffic reports</h1><p>Review processing summaries and export session results for further analysis.</p></div>
+  <a class="button button-primary" href="{{ url_for('export_reports') }}"><span>↓</span> Export CSV</a>
+</div>
+<section class="panel reports-panel">
+  <div class="panel-heading"><div><div class="eyebrow">ALL SESSIONS</div><h2>Detection summary</h2></div><span class="record-count">{{ sessions|length }} records</span></div>
+  {% if sessions %}
+  <div class="table-wrap"><table><thead><tr><th>Session ID</th><th>Source</th><th>Processed at (UTC)</th><th>Total</th><th>Cars</th><th>Bikes</th><th>Buses</th><th>Trucks</th><th>Density</th><th>Status</th></tr></thead><tbody>
+    {% for item in sessions %}<tr>
+      <td class="mono">{{ item.id[:8] }}</td><td>{{ item.source_name }}</td>
+      <td>{{ item.completed_at[:16].replace('T', ' ') if item.completed_at else item.started_at[:16].replace('T', ' ') }}</td>
+      <td><strong>{{ item.total_vehicles }}</strong></td><td>{{ item.car_count }}</td><td>{{ item.bike_count }}</td><td>{{ item.bus_count }}</td><td>{{ item.truck_count }}</td>
+      <td><span class="density-tag {{ 'tag-high' if item.density == 'High Traffic' else ('tag-medium' if item.density == 'Medium Traffic' else 'tag-low') }}">{{ item.density }}</span></td>
+      <td><span class="status-text {{ item.status }}">{{ item.status }}</span></td>
+    </tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}
+  <div class="empty-state report-empty"><span class="empty-icon">▤</span><strong>No reports yet</strong><p>Upload a video or start a live session to create your first traffic report.</p><a href="{{ url_for('detection') }}">Analyze a video →</a></div>
+  {% endif %}
+</section>
+{% endblock %}

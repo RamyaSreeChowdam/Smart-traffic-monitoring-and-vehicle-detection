@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Vehicle Detection{% endblock %}
+{% block breadcrumb %}Vehicle Detection{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div class="eyebrow">VIDEO ANALYSIS</div><h1>Vehicle detection</h1><p>Upload traffic footage to identify, track, and count vehicles using YOLOv8.</p>
+</div>
+<div class="detection-layout">
+  <section class="panel upload-panel">
+    <div class="panel-heading"><div><div class="eyebrow">NEW ANALYSIS</div><h2>Upload traffic video</h2></div><span class="upload-icon">↑</span></div>
+    <form action="{{ url_for('upload_video') }}" method="post" enctype="multipart/form-data" id="uploadForm">
+      <label class="dropzone" for="videoInput" id="dropzone">
+        <span class="upload-illustration"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 32V9m0 0-8 8m8-8 8 8M9 29v9a2 2 0 0 0 2 2h26a2 2 0 0 0 2-2v-9"/></svg></span>
+        <strong>Drop your video here</strong><span>or <em>browse files</em> from your computer</span>
+        <small>MP4, AVI, MOV, MKV or WEBM · Up to 500 MB</small>
+        <input type="file" id="videoInput" name="video" accept="video/mp4,video/avi,video/quicktime,video/x-matroska,video/webm,.avi,.mkv" required>
+      </label>
+      <div class="selected-file" id="selectedFile" hidden></div>
+      <button class="button button-primary button-wide" type="submit" id="uploadButton">Upload video <span>→</span></button>
+      <div class="form-note"><span>◇</span> Files are stored locally and are not shared.</div>
+    </form>
+  </section>
+  <aside class="panel supported-panel">
+    <div class="eyebrow">SUPPORTED CLASSES</div><h2>What we detect</h2>
+    <div class="class-list">
+      <div><span class="class-swatch swatch-car"></span><span>Car</span><small>COCO class</small></div>
+      <div><span class="class-swatch swatch-bike"></span><span>Motorcycle</span><small>COCO class</small></div>
+      <div><span class="class-swatch swatch-bus"></span><span>Bus</span><small>COCO class</small></div>
+      <div><span class="class-swatch swatch-truck"></span><span>Truck</span><small>COCO class</small></div>
+    </div>
+    <div class="info-callout"><span>ⓘ</span><p>Auto-rickshaws are not included in the standard pretrained COCO model. They will only be detected when using custom weights trained for that class.</p></div>
+  </aside>
+</div>
+{% if selected %}
+<section class="panel result-panel">
+  <div class="panel-heading"><div><div class="eyebrow">SESSION {{ selected.id[:8] }}</div><h2>{{ selected.source_name }}</h2></div><span class="status-text {{ selected.status }}">{{ selected.status }}</span></div>
+  {% if selected.status == 'uploaded' %}
+    <div class="process-callout"><div><strong>Video ready for analysis</strong><span>Processing runs frame by frame. The first run may download YOLOv8 model weights.</span></div>
+      <form method="post" action="{{ url_for('process_video', session_id=selected.id) }}" data-processing-form><button class="button button-primary" type="submit">Run detection <span>→</span></button></form></div>
+  {% elif selected.status == 'processing' %}
+    <div class="processing-message"><span class="spinner"></span><div><strong>Processing video…</strong><p>Keep this page open while each frame is analyzed.</p></div></div>
+  {% elif selected.status == 'failed' %}
+    <div class="error-callout"><strong>Processing failed</strong><p>{{ selected.error or 'The video could not be processed.' }}</p></div>
+  {% elif selected.status == 'completed' %}
+    <div class="result-stats">
+      <div><span>Total unique vehicles</span><strong>{{ selected.total_vehicles }}</strong></div>
+      <div><span>Cars</span><strong>{{ selected.car_count }}</strong></div>
+      <div><span>Bikes</span><strong>{{ selected.bike_count }}</strong></div>
+      <div><span>Buses</span><strong>{{ selected.bus_count }}</strong></div>
+      <div><span>Trucks</span><strong>{{ selected.truck_count }}</strong></div>
+      <div><span>Density</span><strong class="result-density">{{ selected.density }}</strong></div>
+    </div>
+    <div class="video-result"><video controls preload="metadata" src="{{ url_for('processed_video', session_id=selected.id) }}">Your browser does not support video playback.</video></div>
+    <div class="result-footer"><span>Processed {{ selected.completed_at[:16].replace('T', ' ') }} UTC</span><a class="text-link" href="{{ url_for('reports') }}">View reports →</a></div>
+  {% endif %}
+</section>
+{% endif %}
+<section class="steps-row">
+  <div><span>01</span><strong>Upload</strong><small>Select a traffic video</small></div><i></i>
+  <div><span>02</span><strong>Detect & track</strong><small>YOLOv8 + unique IDs</small></div><i></i>
+  <div><span>03</span><strong>Review results</strong><small>Counts, density & video</small></div>
+</section>
+{% endblock %}

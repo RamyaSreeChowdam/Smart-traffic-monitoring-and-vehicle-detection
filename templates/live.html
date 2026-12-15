@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Live Monitoring{% endblock %}
+{% block breadcrumb %}Live Monitoring{% endblock %}
+{% block content %}
+<div class="page-heading heading-row">
+  <div><div class="eyebrow">CAMERA MONITORING</div><h1>Live monitoring</h1><p>Allow camera access when your browser asks. If blocked, enable Camera for 127.0.0.1 in the browser’s site settings.</p></div>
+  <span class="status-pill" id="liveStatus"><i></i> Camera idle</span>
+</div>
+<div class="live-layout">
+  <section class="panel live-view-panel">
+    <div class="live-view-header"><div><span class="record-dot" id="recordDot"></span><strong id="liveViewTitle">Camera feed</strong></div><span id="liveClock">--:--:--</span></div>
+    <div class="camera-stage" id="cameraStage">
+      <video id="cameraVideo" autoplay playsinline muted></video>
+      <img id="annotatedFrame" alt="Annotated live camera frame">
+      <canvas id="frameCanvas" hidden></canvas>
+      <div class="camera-placeholder" id="cameraPlaceholder"><span class="camera-symbol">◉</span><strong>Live feed is stopped</strong><small>Start monitoring to connect to your camera.</small></div>
+      <div class="camera-overlay"><span>LIVE ANALYSIS</span><span>YOLOv8 · TRACKING</span></div>
+    </div>
+    <div class="live-controls">
+      <div class="live-hint"><span class="privacy-lock">◇</span> Camera frames are processed locally by this server. First-frame model loading can take a moment.</div>
+      <div><button class="button button-primary" id="startLive">Start monitoring</button><button class="button button-secondary" id="stopLive" disabled>Stop</button></div>
+    </div>
+    <div class="live-error" id="liveError" role="alert" hidden></div>
+  </section>
+  <aside class="panel live-stats-panel">
+    <div class="eyebrow">SESSION COUNTS</div><h2>Vehicles tracked</h2>
+    <div class="live-total"><strong id="liveTotal">0</strong><span>unique vehicles</span></div>
+    <div class="live-count-list">
+      <div><span class="count-color blue-dot"></span><span>Cars</span><strong id="liveCars">0</strong></div>
+      <div><span class="count-color orange-dot"></span><span>Bikes</span><strong id="liveBikes">0</strong></div>
+      <div><span class="count-color green-dot"></span><span>Buses</span><strong id="liveBuses">0</strong></div>
+      <div><span class="count-color pink-dot"></span><span>Trucks</span><strong id="liveTrucks">0</strong></div>
+    </div>
+    <div class="live-density"><span>Traffic density</span><strong id="liveDensity">Awaiting data</strong></div>
+    <p class="live-note">Counts use tracking IDs to avoid counting the same vehicle in consecutive frames. Moving out of view and returning can create a new ID.</p>
+  </aside>
+</div>
+{% endblock %}

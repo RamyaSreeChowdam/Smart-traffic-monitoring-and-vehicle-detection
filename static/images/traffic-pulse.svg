@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="450" y1="0" x2="450" y2="440" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#29234A"/>
+      <stop offset=".62" stop-color="#171A35"/>
+      <stop offset="1" stop-color="#111326"/>
+    </linearGradient>
+    <linearGradient id="road" x1="475" y1="228" x2="470" y2="440" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#292A49"/>
+      <stop offset="1" stop-color="#15172D"/>
+    </linearGradient>
+    <linearGradient id="carViolet" x1="0" y1="0" x2="52" y2="30" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C8B6FF"/>
+      <stop offset="1" stop-color="#8C6AF0"/>
+    </linearGradient>
+    <linearGradient id="carMint" x1="0" y1="0" x2="48" y2="28" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A2FFE0"/>
+      <stop offset="1" stop-color="#51CDA5"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" stroke="#A99AFF" stroke-opacity=".08"/>
+    </pattern>
+    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <style>
+    @keyframes lane-flow { to { stroke-dashoffset: -120; } }
+    @keyframes beacon { 0%, 100% { opacity: .48; r: 3px; } 50% { opacity: 1; r: 5px; } }
+    @keyframes car-glow { 0%, 100% { opacity: .78; } 50% { opacity: 1; } }
+    @keyframes car-drive-a { from { translate: -220px 0; } to { translate: 520px -2px; } }
+    @keyframes car-drive-b { from { translate: -440px 0; } to { translate: 300px 18px; } }
+    .lane-mark { animation: lane-flow 8s linear infinite; }
+    .beacon { animation: beacon 2.2s ease-in-out infinite; }
+    .car-a { animation: car-glow 4s ease-in-out infinite; }
+    .car-b { animation: car-glow 4.8s ease-in-out .7s infinite; }
+    .car-a-drive { animation: car-drive-a 15s linear infinite; }
+    .car-b-drive { animation: car-drive-b 20s linear 3s infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+      .car-a-drive, .car-b-drive { animation: none !important; translate: none !important; }
+    }
+  </style>
+  <rect width="900" height="440" rx="22" fill="url(#sky)"/>
+  <rect width="900" height="440" rx="22" fill="url(#grid)"/>
+  <circle cx="700" cy="104" r="95" fill="#9E83FF" fill-opacity=".08"/>
+  <circle cx="700" cy="104" r="62" stroke="#B6A1FF" stroke-opacity=".2"/>
+  <circle cx="700" cy="104" r="38" stroke="#B6A1FF" stroke-opacity=".16"/>
+  <path d="M0 254 110 221 221 247 330 202 447 241 575 193 702 232 812 198 900 226V440H0V254Z" fill="#1C1D39"/>
+  <g fill="#292848" stroke="#A795F3" stroke-opacity=".28">
+    <path d="M65 171h74v87H65z"/><path d="M157 135h94v121h-94z"/>
+    <path d="M272 187h68v68h-68z"/><path d="M365 118h78v132h-78z"/>
+    <path d="M466 158h103v96H466z"/><path d="M592 113h83v133h-83z"/>
+    <path d="M700 166h67v89h-67z"/><path d="M791 130h56v128h-56z"/>
+  </g>
+  <g fill="#B5A5FF" fill-opacity=".48">
+    <path d="M78 187h8v9h-8zm19 0h8v9h-8zm19 0h8v9h-8zm-38 20h8v9h-8zm19 0h8v9h-8zm19 0h8v9h-8z"/>
+    <path d="M173 151h9v10h-9zm23 0h9v10h-9zm23 0h9v10h-9zm-46 22h9v10h-9zm23 0h9v10h-9zm23 0h9v10h-9z"/>
+    <path d="M381 135h9v10h-9zm22 0h9v10h-9zm22 0h9v10h-9zm-44 22h9v10h-9zm22 0h9v10h-9zm22 0h9v10h-9z"/>
+    <path d="M609 130h9v10h-9zm22 0h9v10h-9zm22 0h9v10h-9zm-44 22h9v10h-9zm22 0h9v10h-9zm22 0h9v10h-9z"/>
+  </g>
+  <path d="M0 286c189-39 289-44 423-37 137 7 260 40 477 10v181H0V286Z" fill="url(#road)"/>
+  <path d="M0 286c189-39 289-44 423-37 137 7 260 40 477 10" stroke="#8F7BE4" stroke-opacity=".4" stroke-width="2"/>
+  <path class="lane-mark" d="M45 326c187-34 288-39 412-32 141 8 268 33 410 14" stroke="#B7A7FF" stroke-opacity=".54" stroke-width="3" stroke-linecap="round" stroke-dasharray="18 24"/>
+  <path d="M93 384c160-28 249-31 362-25 121 6 236 27 347 15" stroke="#656586" stroke-opacity=".55" stroke-width="2" stroke-dasharray="4 17"/>
+  <g filter="url(#glow)">
+    <circle class="beacon" cx="188" cy="278" r="4" fill="#9C83FF"/>
+    <circle class="beacon" cx="487" cy="250" r="4" fill="#6DE0B5" style="animation-delay:.7s"/>
+    <circle class="beacon" cx="749" cy="263" r="4" fill="#9C83FF" style="animation-delay:1.2s"/>
+  </g>
+  <g class="car-a" transform="translate(270 294)">
+    <g class="car-a-drive">
+      <rect x="-7" y="-7" width="66" height="44" rx="11" stroke="#BDAAFF" stroke-opacity=".4"/>
+      <path d="M8 19 14 7h28l9 12v8H8v-8Z" fill="url(#carViolet)"/>
+      <path d="m18 10-4 8h13v-8H18Zm13 0v8h14l-6-8h-8Z" fill="#252444"/>
+      <circle cx="17" cy="27" r="4" fill="#101124"/><circle cx="43" cy="27" r="4" fill="#101124"/>
+    </g>
+  </g>
+  <g class="car-b" transform="translate(617 282)">
+    <g class="car-b-drive">
+      <rect x="-7" y="-7" width="62" height="42" rx="11" stroke="#79E4BE" stroke-opacity=".38"/>
+      <path d="m7 18 7-11h26l9 11v9H7v-9Z" fill="url(#carMint)"/>
+      <path d="m17 10-5 8h13v-8H17Zm13 0v8h13l-6-8h-7Z" fill="#192B3A"/>
+      <circle cx="16" cy="27" r="4" fill="#101124"/><circle cx="42" cy="27" r="4" fill="#101124"/>
+    </g>
+  </g>
+  <g fill="#D1C7FF" font-family="Arial,sans-serif" font-size="10" letter-spacing="2">
+    <text x="36" y="40">CONNECTED STREETS</text>
+    <text x="681" y="339">LIVE FLOW</text>
+  </g>
+</svg>

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Traffic Analytics{% endblock %}
+{% block breadcrumb %}Traffic Analytics{% endblock %}
+{% block head %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>{% endblock %}
+{% block content %}
+<div class="page-heading heading-row">
+  <div><div class="eyebrow">DATA INSIGHTS</div><h1>Traffic analytics</h1><p>Explore vehicle distribution and traffic patterns from stored detection sessions.</p></div>
+  <a class="button button-secondary" href="{{ url_for('export_reports') }}">↓ Export CSV</a>
+</div>
+<div class="analytics-grid">
+  <article class="panel chart-panel chart-wide"><div class="panel-heading"><div><div class="eyebrow">OBSERVATIONS</div><h2>Vehicle count over time</h2></div><span class="chart-subtitle">Stored session snapshots</span></div><div class="chart-container"><canvas id="timelineChart" aria-label="Vehicle count over time"></canvas><div class="chart-empty" hidden>No time-series data yet. Complete a detection session to populate this chart.</div></div></article>
+  <article class="panel chart-panel"><div class="panel-heading"><div><div class="eyebrow">CLASSIFICATION</div><h2>Vehicle distribution</h2></div></div><div class="chart-container chart-donut"><canvas id="categoryChart" aria-label="Vehicle distribution by category"></canvas><div class="chart-empty" hidden>No vehicle detections yet.</div></div><div class="chart-legend" id="categoryLegend"></div></article>
+  <article class="panel chart-panel"><div class="panel-heading"><div><div class="eyebrow">ROAD CONDITIONS</div><h2>Density distribution</h2></div></div><div class="chart-container chart-density"><canvas id="densityChart" aria-label="Traffic density distribution"></canvas><div class="chart-empty" hidden>No completed sessions yet.</div></div></article>
+</div>
+<div class="analytics-footnote"><span>ⓘ</span> Charts are based on completed uploads and live monitoring sessions saved to this application’s SQLite database.</div>
+{% endblock %}

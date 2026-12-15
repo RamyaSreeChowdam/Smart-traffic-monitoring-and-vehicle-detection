@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-heading heading-row">
+  <div><div class="eyebrow">OVERVIEW</div><h1>Traffic dashboard</h1><p>Your traffic activity and detection performance at a glance.</p></div>
+  <a class="button button-primary" href="{{ url_for('detection') }}"><span>＋</span> Analyze a video</a>
+</div>
+<section class="hero-banner panel">
+  <div class="hero-copy">
+    <div class="hero-kicker"><span></span> NEXAFLOW CITY INTELLIGENCE</div>
+    <h2>See the flow.<br><em>Shape the journey.</em></h2>
+    <p>Turn road footage into a clearer picture of how your city moves.</p>
+    <div class="hero-actions">
+      <a class="button button-primary" href="{{ url_for('live') }}">Open live monitor <span>↗</span></a>
+      <span>DETECT <b>·</b> TRACK <b>·</b> UNDERSTAND</span>
+    </div>
+  </div>
+  <div class="hero-art">
+    <img src="{{ url_for('static', filename='images/traffic-pulse.svg') }}" alt="Illustration of a connected city, traffic lanes, and vehicle tracking signals">
+    <span class="hero-art-tag"><i></i> URBAN FLOW / AI</span>
+  </div>
+</section>
+<div class="metric-grid">
+  <article class="metric-card metric-primary">
+    <div class="metric-top"><span>Total vehicles</span><span class="metric-icon purple">↗</span></div>
+    <div class="metric-value">{{ summary.total }}</div>
+    <div class="metric-foot"><span class="metric-note">Across completed sessions</span><span class="tiny-tag">ALL TIME</span></div>
+  </article>
+  <article class="metric-card">
+    <div class="metric-top"><span>Cars</span><span class="metric-icon blue vehicle" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 19 2-7a2 2 0 0 1 2-1h14a2 2 0 0 1 2 1l2 7v5H5v-5Z"/><path d="m9 12-1.5 6h17L23 12M5 19h22"/><circle cx="10" cy="24" r="2"/><circle cx="22" cy="24" r="2"/></svg></span></div>
+    <div class="metric-value">{{ summary.categories.car }}</div>
+    <div class="metric-foot"><span class="metric-note">Tracked vehicles</span><span class="metric-dot blue-dot"></span></div>
+  </article>
+  <article class="metric-card">
+    <div class="metric-top"><span>Bikes</span><span class="metric-icon orange vehicle" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="22" r="4"/><circle cx="25" cy="22" r="4"/><path d="m7 22 6-9 5 9H7l5-7h7l6 7m-9-9h4m-9-2 2 2"/></svg></span></div>
+    <div class="metric-value">{{ summary.categories.bike }}</div>
+    <div class="metric-foot"><span class="metric-note">Tracked vehicles</span><span class="metric-dot orange-dot"></span></div>
+  </article>
+  <article class="metric-card">
+    <div class="metric-top"><span>Buses</span><span class="metric-icon green vehicle" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="22" height="21" rx="3"/><path d="M6 17h20M9 9h5v5H9zm9 0h5v5h-5z"/><circle cx="10" cy="25" r="2"/><circle cx="22" cy="25" r="2"/></svg></span></div>
+    <div class="metric-value">{{ summary.categories.bus }}</div>
+    <div class="metric-foot"><span class="metric-note">Tracked vehicles</span><span class="metric-dot green-dot"></span></div>
+  </article>
+  <article class="metric-card">
+    <div class="metric-top"><span>Trucks</span><span class="metric-icon pink vehicle" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15v15H4z"/><path d="M19 13h5l4 5v5h-9zM22 14v5h5"/><circle cx="10" cy="24" r="2"/><circle cx="23" cy="24" r="2"/></svg></span></div>
+    <div class="metric-value">{{ summary.categories.truck }}</div>
+    <div class="metric-foot"><span class="metric-note">Tracked vehicles</span><span class="metric-dot pink-dot"></span></div>
+  </article>
+  <article class="metric-card">
+    <div class="metric-top"><span>Auto-rickshaws</span><span class="metric-icon muted vehicle" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="23" r="3"/><circle cx="24" cy="23" r="3"/><path d="M6 20v-6h5l3-6h7l4 6 2 2v4H6Z"/><path d="M14 10v5h8l-3-5zM11 15h3m8 0h2"/></svg></span></div>
+    <div class="metric-value">{{ summary.categories.auto_rickshaw }}</div>
+    <div class="metric-foot"><span class="metric-note">Only from trained models</span><span class="metric-dot muted-dot"></span></div>
+  </article>
+</div>
+<div class="dashboard-grid">
+  <article class="panel density-panel">
+    <div class="panel-heading"><div><div class="eyebrow">LATEST COMPLETED SESSION</div><h2>Current traffic density</h2></div><span class="panel-icon">⌁</span></div>
+    {% if summary.latest %}
+      {% set density_class = 'high' if summary.latest.density == 'High Traffic' else ('medium' if summary.latest.density == 'Medium Traffic' else 'low') %}
+      <div class="density-display {{ density_class }}"><span class="density-orb"></span><div><strong>{{ summary.latest.density }}</strong><small>{{ summary.latest.total_vehicles }} unique vehicles detected</small></div></div>
+      <div class="density-scale"><span>Low</span><div class="scale-track"><i class="{{ density_class }}"></i></div><span>High</span></div>
+      <div class="panel-caption">From <strong>{{ summary.latest.source_name }}</strong> · {{ summary.latest.completed_at[:16].replace('T', ' ') }} UTC</div>
+    {% else %}
+      <div class="empty-state"><span class="empty-icon">⌁</span><strong>No traffic data yet</strong><p>Process a video or start a live session to see density.</p><a href="{{ url_for('detection') }}">Start your first analysis →</a></div>
+    {% endif %}
+  </article>
+  <article class="panel system-panel">
+    <div class="panel-heading"><div><div class="eyebrow">SYSTEM STATUS</div><h2>Detection engine</h2></div><span class="status-pill"><i></i> Ready</span></div>
+    <div class="system-visual"><div class="radar radar-one"></div><div class="radar radar-two"></div><div class="radar-core">AI</div><span class="radar-point point-one"></span><span class="radar-point point-two"></span><span class="radar-point point-three"></span></div>
+    <div class="system-details"><div><span>Model</span><strong>YOLOv8 pretrained</strong></div><div><span>Completed sessions</span><strong>{{ summary.session_count }}</strong></div></div>
+  </article>
+</div>
+<article class="panel recent-panel">
+  <div class="panel-heading"><div><div class="eyebrow">ACTIVITY</div><h2>Recent detection sessions</h2></div><a class="text-link" href="{{ url_for('reports') }}">View all reports <span>→</span></a></div>
+  {% if sessions %}
+  <div class="table-wrap"><table><thead><tr><th>Session</th><th>Source</th><th>Date</th><th>Vehicles</th><th>Density</th><th>Status</th></tr></thead><tbody>
+    {% for item in sessions %}<tr>
+      <td><span class="session-symbol">◌</span><span class="mono">{{ item.id[:8] }}</span></td>
+      <td>{{ item.source_name }}</td><td>{{ item.completed_at[:16].replace('T', ' ') if item.completed_at else item.started_at[:16].replace('T', ' ') }}</td>
+      <td><strong>{{ item.total_vehicles }}</strong></td>
+      <td><span class="density-tag {{ 'tag-high' if item.density == 'High Traffic' else ('tag-medium' if item.density == 'Medium Traffic' else 'tag-low') }}">{{ item.density }}</span></td>
+      <td><span class="status-text {{ item.status }}">{{ item.status }}</span></td>
+    </tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}
+  <div class="table-empty">Completed and in-progress detection sessions will appear here.</div>
+  {% endif %}
+</article>
+{% endblock %}

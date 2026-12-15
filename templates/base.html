@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101124">
+  <title>{% block title %}Dashboard{% endblock %} · NexaFlow AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="{{ url_for('dashboard') }}">
+        <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 25V7h5l8 11V7h5v18h-5L12 14v11z"/><circle cx="25" cy="25" r="3"/></svg></span>
+        <span><strong>NexaFlow AI</strong><small>TRAFFIC INTELLIGENCE</small></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="navigation" aria-label="Main navigation">
+        <a class="nav-link {{ 'active' if active_page == 'dashboard' else '' }}" href="{{ url_for('dashboard') }}">
+          <span class="nav-icon">⌂</span><span>Dashboard</span>
+        </a>
+        <a class="nav-link {{ 'active' if active_page == 'detection' else '' }}" href="{{ url_for('detection') }}">
+          <span class="nav-icon">◎</span><span>Vehicle Detection</span>
+        </a>
+        <a class="nav-link {{ 'active' if active_page == 'live' else '' }}" href="{{ url_for('live') }}">
+          <span class="nav-icon">◉</span><span>Live Monitoring</span>
+          <span class="live-dot" aria-label="Camera available"></span>
+        </a>
+        <a class="nav-link {{ 'active' if active_page == 'analytics' else '' }}" href="{{ url_for('analytics') }}">
+          <span class="nav-icon">▥</span><span>Traffic Analytics</span>
+        </a>
+        <a class="nav-link {{ 'active' if active_page == 'reports' else '' }}" href="{{ url_for('reports') }}">
+          <span class="nav-icon">▤</span><span>Reports</span>
+        </a>
+      </nav>
+      <div class="side-label about-label">SYSTEM</div>
+      <nav class="navigation" aria-label="System navigation">
+        <a class="nav-link {{ 'active' if active_page == 'about' else '' }}" href="{{ url_for('about') }}">
+          <span class="nav-icon">ⓘ</span><span>About System</span>
+        </a>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-status">
+        <span class="status-pulse"></span>
+        <div><strong>System ready</strong><small>Detection engine on demand</small></div>
+      </div>
+      <div class="sidebar-footer">NEXAFLOW AI <span>·</span> v1.0</div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="menu-button" id="menuButton" aria-label="Open navigation">☰</button>
+        <div class="breadcrumbs">Traffic operations <span>/</span> <strong>{% block breadcrumb %}Dashboard{% endblock %}</strong></div>
+        <div class="topbar-right">
+          <span class="system-indicator"><i></i> Detection system ready</span>
+          <span class="account-name">{{ session.get('username', 'Operator') }}</span>
+          <span class="avatar">{{ session.get('username', 'OP')[:2]|upper }}</span>
+          <form class="logout-form" action="{{ url_for('logout') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit">Log out</button>
+          </form>
+        </div>
+      </header>
+      <section class="page-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-stack" role="status">
+              {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}<button type="button" aria-label="Dismiss" onclick="this.parentElement.remove()">×</button></div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </section>
+    </main>
+  </div>
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
