@@ -7,7 +7,7 @@
 \<p align="center">   \<img src="[https://img.shields.io/badge/Python-3.10+-blue?logo=python&logoColor=white](https://img.shields.io/badge/Python-3.10+-blue?logo=python\&logoColor=white)" />   \<img src="[https://img.shields.io/badge/Flask-Backend-black?logo=flask](https://img.shields.io/badge/Flask-Backend-black?logo=flask)" />   \<img src="[https://img.shields.io/badge/YOLOv8-Object%20Detection-purple](https://img.shields.io/badge/YOLOv8-Object%20Detection-purple)" />   \<img src="[https://img.shields.io/badge/OpenCV-Computer%20Vision-green?logo=opencv](https://img.shields.io/badge/OpenCV-Computer%20Vision-green?logo=opencv)" />   \<img src="[https://img.shields.io/badge/MongoDB-Atlas-brightgreen?logo=mongodb](https://img.shields.io/badge/MongoDB-Atlas-brightgreen?logo=mongodb)" />   \<img src="[https://img.shields.io/badge/JavaScript-Frontend-yellow?logo=javascript](https://img.shields.io/badge/JavaScript-Frontend-yellow?logo=javascript)" /> \</p>
 
 ---
-
+Deployed Link: NexaFlow AI is live: https://nexaflow-ai-qag3.onrender.com
 ## 🌐 Overview
 
 **NexaFlow AI** is an AI-powered traffic monitoring application designed to detect, classify, track, and count vehicles from uploaded traffic videos and browser camera feeds.
