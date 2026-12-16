@@ -14,12 +14,8 @@ services:
       - key: SECRET_KEY
         generateValue: true
       - key: TRAFFIC_UPLOAD_FOLDER
-        value: /var/data/uploads
+        value: /tmp/nexaflow/uploads
       - key: TRAFFIC_PROCESSED_FOLDER
-        value: /var/data/processed
+        value: /tmp/nexaflow/processed
       - key: YOLO_MODEL
         value: yolov8n.pt
-    disk:
-      name: nexaflow-data
-      mountPath: /var/data
-      sizeGB: 1
