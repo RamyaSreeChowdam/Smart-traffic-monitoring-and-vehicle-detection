@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: nexaflow-ai
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 300
+    healthCheckPath: /health
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DATABASE
+        value: nexaflow_traffic
+      - key: SECRET_KEY
+        generateValue: true
+      - key: TRAFFIC_UPLOAD_FOLDER
+        value: /var/data/uploads
+      - key: TRAFFIC_PROCESSED_FOLDER
+        value: /var/data/processed
+      - key: YOLO_MODEL
+        value: yolov8n.pt
+    disk:
+      name: nexaflow-data
+      mountPath: /var/data
+      sizeGB: 1
