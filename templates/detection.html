@@ -16,6 +16,10 @@
         <input type="file" id="videoInput" name="video" accept="video/mp4,video/avi,video/quicktime,video/x-matroska,video/webm,.avi,.mkv" required>
       </label>
       <div class="selected-file" id="selectedFile" hidden></div>
+      <label class="upload-compress" for="compressVideoInput">
+        <input type="checkbox" id="compressVideoInput" checked>
+        <span><strong>Compress before upload</strong><small>Videos over 20 MB are re-encoded locally; this can take as long as the clip and may reduce detail. Uncheck to upload the original.</small></span>
+      </label>
       <button class="button button-primary button-wide" type="submit" id="uploadButton">Upload video <span>→</span></button>
       <div class="upload-progress" id="uploadProgress" hidden>
         <progress id="uploadProgressBar" max="100" value="0" aria-label="Video upload progress"></progress>

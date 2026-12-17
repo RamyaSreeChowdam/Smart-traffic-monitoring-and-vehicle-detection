@@ -19,6 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const uploadProgress = document.getElementById("uploadProgress");
   const uploadProgressBar = document.getElementById("uploadProgressBar");
   const uploadProgressText = document.getElementById("uploadProgressText");
+  const compressVideoInput = document.getElementById("compressVideoInput");
   if (fileInput && selectedFile && dropzone) {
     const showFile = (file) => {
       if (!file) return;
@@ -43,60 +44,97 @@ document.addEventListener("DOMContentLoaded", () => {
       showFile(fileInput.files[0]);
     });
   }
-  if (uploadForm && uploadButton && uploadProgress && uploadProgressBar && uploadProgressText) {
+  if (uploadForm && uploadButton && uploadProgress && uploadProgressBar && uploadProgressText && fileInput) {
     uploadForm.addEventListener("submit", (event) => {
       event.preventDefault();
       uploadButton.disabled = true;
-      uploadButton.textContent = "Uploading video…";
       uploadProgress.hidden = false;
       uploadProgressText.textContent = "Starting upload…";
+      const selectedFile = fileInput.files[0];
+      uploadButton.textContent = compressVideoInput && compressVideoInput.checked
+        ? "Preparing video…"
+        : "Uploading video…";
 
-      const request = new XMLHttpRequest();
-      const startedAt = Date.now();
-      request.upload.addEventListener("progress", (progressEvent) => {
-        if (!progressEvent.lengthComputable) {
-          uploadProgressText.textContent = "Uploading video…";
-          return;
+      const upload = async () => {
+        let videoFile = selectedFile;
+        if (compressVideoInput && compressVideoInput.checked && selectedFile.size > 20 * 1024 * 1024) {
+          uploadProgressText.textContent = "Compressing video on this device…";
+          try {
+            const compressedFile = await createCompressedVideo(selectedFile, (percentage) => {
+              uploadProgressBar.value = percentage;
+              uploadProgressText.textContent = `Compressing video… ${percentage}%`;
+            });
+            if (compressedFile && compressedFile.size < selectedFile.size) {
+              videoFile = compressedFile;
+              uploadProgressText.textContent =
+                `Compressed to ${(videoFile.size / (1024 * 1024)).toFixed(1)} MB; starting upload…`;
+            } else if (!compressedFile) {
+              uploadProgressText.textContent = "Compression is not supported here; uploading the original…";
+            } else {
+              uploadProgressText.textContent = "Compression was not smaller; uploading the original…";
+            }
+          } catch (error) {
+            uploadButton.disabled = false;
+            uploadButton.textContent = "Upload video";
+            uploadProgressText.textContent = `Compression failed: ${error.message}`;
+            return;
+          }
         }
-        const percentage = Math.round(progressEvent.loaded / progressEvent.total * 100);
-        uploadProgressBar.value = percentage;
-        if (progressEvent.loaded >= progressEvent.total) {
-          uploadProgressText.textContent = "Transfer sent; validating video…";
-          return;
-        }
-        const elapsedSeconds = Math.max((Date.now() - startedAt) / 1000, 0.1);
-        const bytesPerSecond = progressEvent.loaded / elapsedSeconds;
-        if (bytesPerSecond <= 0) {
-          uploadProgressText.textContent = `${percentage}% uploaded`;
-          return;
-        }
-        const secondsRemaining = Math.ceil((progressEvent.total - progressEvent.loaded) / bytesPerSecond);
-        const remainingText = secondsRemaining < 60
-          ? `${secondsRemaining}s remaining`
-          : `${Math.floor(secondsRemaining / 60)}m ${secondsRemaining % 60}s remaining`;
-        uploadProgressText.textContent = `${percentage}% · ${remainingText}`;
-      });
-      request.addEventListener("load", () => {
-        if (request.status >= 200 && request.status < 400) {
-          window.location.assign(request.responseURL || window.location.href);
-          return;
-        }
-        uploadButton.disabled = false;
-        uploadButton.textContent = "Upload video";
-        uploadProgressText.textContent = "Upload failed. Please try again.";
-      });
-      request.addEventListener("error", () => {
-        uploadButton.disabled = false;
-        uploadButton.textContent = "Upload video";
-        uploadProgressText.textContent = "Network error during upload. Please try again.";
-      });
-      request.addEventListener("abort", () => {
-        uploadButton.disabled = false;
-        uploadButton.textContent = "Upload video";
-        uploadProgressText.textContent = "Upload canceled.";
-      });
-      request.open("POST", uploadForm.action);
-      request.send(new FormData(uploadForm));
+
+        uploadProgressBar.value = 0;
+        uploadButton.textContent = "Uploading video…";
+        const formData = new FormData(uploadForm);
+        formData.delete("video");
+        formData.append("video", videoFile, videoFile.name);
+        const request = new XMLHttpRequest();
+        const startedAt = Date.now();
+        request.upload.addEventListener("progress", (progressEvent) => {
+          if (!progressEvent.lengthComputable) {
+            uploadProgressText.textContent = "Uploading video…";
+            return;
+          }
+          const percentage = Math.round(progressEvent.loaded / progressEvent.total * 100);
+          uploadProgressBar.value = percentage;
+          if (progressEvent.loaded >= progressEvent.total) {
+            uploadProgressText.textContent = "Transfer sent; validating video…";
+            return;
+          }
+          const elapsedSeconds = Math.max((Date.now() - startedAt) / 1000, 0.1);
+          const bytesPerSecond = progressEvent.loaded / elapsedSeconds;
+          if (bytesPerSecond <= 0) {
+            uploadProgressText.textContent = `${percentage}% uploaded`;
+            return;
+          }
+          const secondsRemaining = Math.ceil((progressEvent.total - progressEvent.loaded) / bytesPerSecond);
+          const remainingText = secondsRemaining < 60
+            ? `${secondsRemaining}s remaining`
+            : `${Math.floor(secondsRemaining / 60)}m ${secondsRemaining % 60}s remaining`;
+          uploadProgressText.textContent = `${percentage}% · ${remainingText}`;
+        });
+        request.addEventListener("load", () => {
+          if (request.status >= 200 && request.status < 400) {
+            window.location.assign(request.responseURL || window.location.href);
+            return;
+          }
+          uploadButton.disabled = false;
+          uploadButton.textContent = "Upload video";
+          uploadProgressText.textContent = "Upload failed. Please try again.";
+        });
+        request.addEventListener("error", () => {
+          uploadButton.disabled = false;
+          uploadButton.textContent = "Upload video";
+          uploadProgressText.textContent = "Network error during upload. Please try again.";
+        });
+        request.addEventListener("abort", () => {
+          uploadButton.disabled = false;
+          uploadButton.textContent = "Upload video";
+          uploadProgressText.textContent = "Upload canceled.";
+        });
+        request.open("POST", uploadForm.action);
+        request.send(formData);
+      };
+
+      upload();
     });
   }
   document.querySelectorAll("[data-processing-form]").forEach((form) => {
@@ -112,6 +150,111 @@ document.addEventListener("DOMContentLoaded", () => {
   initializeLiveMonitoring();
   initializeAnalytics();
 });
+
+async function createCompressedVideo(file, reportProgress) {
+  if (!window.MediaRecorder || !window.AudioContext) return null;
+
+  const video = document.createElement("video");
+  const sourceUrl = URL.createObjectURL(file);
+  video.preload = "auto";
+  video.playsInline = true;
+  video.muted = true;
+  video.src = sourceUrl;
+
+  let audioContext;
+  let sourceStream;
+  let recorder;
+  let recording;
+  let animationFrame;
+
+  try {
+    audioContext = new AudioContext();
+    const audioSource = audioContext.createMediaElementSource(video);
+    const audioDestination = audioContext.createMediaStreamDestination();
+    audioSource.connect(audioDestination);
+    const audioReady = audioContext.resume();
+
+    await new Promise((resolve, reject) => {
+      video.addEventListener("loadedmetadata", resolve, { once: true });
+      video.addEventListener("error", () => reject(new Error("The video could not be decoded in this browser.")), { once: true });
+    });
+    if (!Number.isFinite(video.duration) || video.duration <= 0) {
+      throw new Error("The video duration could not be read.");
+    }
+
+    sourceStream = video.captureStream
+      ? video.captureStream()
+      : video.mozCaptureStream
+        ? video.mozCaptureStream()
+        : null;
+    if (!sourceStream || sourceStream.getVideoTracks().length === 0) return null;
+
+    const mimeType = [
+      "video/webm;codecs=vp9,opus",
+      "video/webm;codecs=vp8,opus",
+      "video/webm",
+    ].find((type) => MediaRecorder.isTypeSupported(type));
+    if (!mimeType) return null;
+
+    const outputStream = new MediaStream(sourceStream.getVideoTracks());
+    audioDestination.stream.getAudioTracks().forEach((track) => outputStream.addTrack(track));
+    await audioReady;
+
+    const sourceBitrate = file.size * 8 / video.duration;
+    const targetBitrate = Math.max(300000, Math.min(2500000, Math.round(sourceBitrate * 0.65)));
+    recorder = new MediaRecorder(outputStream, {
+      mimeType,
+      videoBitsPerSecond: targetBitrate,
+      audioBitsPerSecond: 96000,
+    });
+    const chunks = [];
+    recording = new Promise((resolve, reject) => {
+      recorder.addEventListener("dataavailable", (event) => {
+        if (event.data.size > 0) chunks.push(event.data);
+      });
+      recorder.addEventListener("error", () => reject(new Error("The browser could not encode this video.")), { once: true });
+      recorder.addEventListener("stop", () => {
+        resolve(new Blob(chunks, { type: recorder.mimeType || mimeType }));
+      }, { once: true });
+    });
+    recording.catch(() => {});
+    const recorderFailed = new Promise((resolve, reject) => {
+      recorder.addEventListener("error", () => reject(new Error("The browser could not encode this video.")), { once: true });
+    });
+    recorderFailed.catch(() => {});
+
+    const playbackEnded = new Promise((resolve, reject) => {
+      video.addEventListener("ended", resolve, { once: true });
+      video.addEventListener("error", () => reject(new Error("The video stopped before compression finished.")), { once: true });
+    });
+    recorder.start(1000);
+    const playbackStarted = video.play();
+    video.muted = false;
+    await playbackStarted;
+    const updateProgress = () => {
+      reportProgress(Math.min(100, Math.floor(video.currentTime / video.duration * 100)));
+      if (!video.ended) animationFrame = requestAnimationFrame(updateProgress);
+    };
+    updateProgress();
+    await Promise.race([playbackEnded, recorderFailed]);
+    if (recorder.state !== "inactive") recorder.stop();
+
+    const blob = await recording;
+    const fileName = file.name.replace(/\.[^.]+$/, "") + ".webm";
+    return new File([blob], fileName, { type: blob.type || "video/webm" });
+  } catch (error) {
+    if (recorder && recorder.state !== "inactive") recorder.stop();
+    if (recording) await recording.catch(() => {});
+    throw error;
+  } finally {
+    if (animationFrame) cancelAnimationFrame(animationFrame);
+    if (sourceStream) sourceStream.getTracks().forEach((track) => track.stop());
+    if (audioContext) await audioContext.close();
+    video.pause();
+    video.removeAttribute("src");
+    URL.revokeObjectURL(sourceUrl);
+  }
+}
 
 function initializeLiveMonitoring() {
   const startButton = document.getElementById("startLive");
