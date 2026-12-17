@@ -17,6 +17,10 @@
       </label>
       <div class="selected-file" id="selectedFile" hidden></div>
       <button class="button button-primary button-wide" type="submit" id="uploadButton">Upload video <span>→</span></button>
+      <div class="upload-progress" id="uploadProgress" hidden>
+        <progress id="uploadProgressBar" max="100" value="0" aria-label="Video upload progress"></progress>
+        <span id="uploadProgressText" role="status" aria-live="polite"></span>
+      </div>
       <div class="form-note"><span>◇</span> Files are stored locally and are not shared.</div>
     </form>
   </section>

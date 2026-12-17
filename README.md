@@ -60,7 +60,7 @@ NexaFlow AI addresses this challenge by automating frame-by-frame vehicle detect
 
 ### 📹 Video and Live Monitoring
 
-- Upload traffic videos for analysis.
+- Upload traffic videos for analysis with transfer progress and an estimated time remaining.
 - Monitor traffic using browser camera feeds.
 - View annotated processed videos.
 - Handle camera permissions and video validation.
@@ -300,7 +300,7 @@ Create an account or sign in to access the dashboard.
 | ---- | ---------------------------------------- |
 | 01   | Register or sign in to your account.     |
 | 02   | Open Vehicle Detection.                  |
-| 03   | Upload a supported traffic video.        |
+| 03   | Upload a supported traffic video and monitor transfer progress. |
 | 04   | Start vehicle detection.                 |
 | 05   | View annotated video and vehicle counts. |
 | 06   | Check traffic density and analytics.     |

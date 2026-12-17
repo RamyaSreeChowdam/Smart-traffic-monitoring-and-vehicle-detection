@@ -16,6 +16,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const dropzone = document.getElementById("dropzone");
   const uploadForm = document.getElementById("uploadForm");
   const uploadButton = document.getElementById("uploadButton");
+  const uploadProgress = document.getElementById("uploadProgress");
+  const uploadProgressBar = document.getElementById("uploadProgressBar");
+  const uploadProgressText = document.getElementById("uploadProgressText");
   if (fileInput && selectedFile && dropzone) {
     const showFile = (file) => {
       if (!file) return;
@@ -40,10 +43,60 @@ document.addEventListener("DOMContentLoaded", () => {
       showFile(fileInput.files[0]);
     });
   }
-  if (uploadForm && uploadButton) {
-    uploadForm.addEventListener("submit", () => {
+  if (uploadForm && uploadButton && uploadProgress && uploadProgressBar && uploadProgressText) {
+    uploadForm.addEventListener("submit", (event) => {
+      event.preventDefault();
       uploadButton.disabled = true;
-      uploadButton.innerHTML = '<span class="spinner spinner-small"></span> Uploading video…';
+      uploadButton.textContent = "Uploading video…";
+      uploadProgress.hidden = false;
+      uploadProgressText.textContent = "Starting upload…";
+
+      const request = new XMLHttpRequest();
+      const startedAt = Date.now();
+      request.upload.addEventListener("progress", (progressEvent) => {
+        if (!progressEvent.lengthComputable) {
+          uploadProgressText.textContent = "Uploading video…";
+          return;
+        }
+        const percentage = Math.round(progressEvent.loaded / progressEvent.total * 100);
+        uploadProgressBar.value = percentage;
+        if (progressEvent.loaded >= progressEvent.total) {
+          uploadProgressText.textContent = "Transfer sent; validating video…";
+          return;
+        }
+        const elapsedSeconds = Math.max((Date.now() - startedAt) / 1000, 0.1);
+        const bytesPerSecond = progressEvent.loaded / elapsedSeconds;
+        if (bytesPerSecond <= 0) {
+          uploadProgressText.textContent = `${percentage}% uploaded`;
+          return;
+        }
+        const secondsRemaining = Math.ceil((progressEvent.total - progressEvent.loaded) / bytesPerSecond);
+        const remainingText = secondsRemaining < 60
+          ? `${secondsRemaining}s remaining`
+          : `${Math.floor(secondsRemaining / 60)}m ${secondsRemaining % 60}s remaining`;
+        uploadProgressText.textContent = `${percentage}% · ${remainingText}`;
+      });
+      request.addEventListener("load", () => {
+        if (request.status >= 200 && request.status < 400) {
+          window.location.assign(request.responseURL || window.location.href);
+          return;
+        }
+        uploadButton.disabled = false;
+        uploadButton.textContent = "Upload video";
+        uploadProgressText.textContent = "Upload failed. Please try again.";
+      });
+      request.addEventListener("error", () => {
+        uploadButton.disabled = false;
+        uploadButton.textContent = "Upload video";
+        uploadProgressText.textContent = "Network error during upload. Please try again.";
+      });
+      request.addEventListener("abort", () => {
+        uploadButton.disabled = false;
+        uploadButton.textContent = "Upload video";
+        uploadProgressText.textContent = "Upload canceled.";
+      });
+      request.open("POST", uploadForm.action);
+      request.send(new FormData(uploadForm));
     });
   }
   document.querySelectorAll("[data-processing-form]").forEach((form) => {
